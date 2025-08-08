@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Sayeedul Haque — GSoC 2026 Daily Log</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Tracking my open-source journey toward GSoC 2026" />
+  <style>
+    :root{
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0ea5e9;
+      --primary-600: #0284c7;
+      --border: #e2e8f0;
+      --accent: #10b981;
+    }
+    [data-theme="dark"]{
+      --bg:#0b1220;
+      --card:#111827;
+      --text:#e5e7eb;
+      --muted:#9ca3af;
+      --primary:#38bdf8;
+      --primary-600:#0891b2;
+      --border:#1f2937;
+      --accent:#34d399;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;line-height:1.6}
+    img{max-width:100%;height:auto}
+    .site-header{background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+    .nav{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+    .brand{font-weight:700}
+    .nav-links{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:10px;align-items:center}
+    .nav a{text-decoration:none;color:var(--muted);padding:8px 10px;border-radius:8px}
+    .nav a.active,.nav a:hover{background:var(--bg);color:var(--text)}
+    .theme-toggle{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:10px;padding:8px 10px;cursor:pointer}
+    .primary{background:var(--primary);border-color:var(--primary);color:#fff}
+    .primary:hover{background:var(--primary-600)}
+    .tagline{text-align:center;margin:0 0 10px 0;color:var(--muted);padding-bottom:8px}
+    .section{max-width:1100px;margin:20px auto;padding:0 16px}
+    .cards{display:grid;grid-template-columns:1fr;gap:12px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+    .form-row{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+    .form-grid{display:grid;grid-template-columns:1fr;gap:12px}
+    input,textarea,select{border:1px solid var(--border);border-radius:10px;padding:10px;background:#fff0;color:var(--text)}
+    input:focus,textarea:focus,select:focus{outline:2px solid var(--primary);border-color:transparent}
+    .button{border:1px solid var(--border);padding:10px 14px;border-radius:10px;background:#fff0;color:var(--text);cursor:pointer}
+    .button:hover{background:var(--bg)}
+    .button.secondary{background:#fff0;border-color:var(--primary);color:var(--primary)}
+    .button.secondary:hover{background:color-mix(in oklab, var(--primary) 10%, transparent)}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    .accordion{display:grid;gap:10px}
+    .accordion-item{border:1px solid var(--border);border-radius:12px;background:var(--card);overflow:hidden}
+    .accordion-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;cursor:pointer}
+    .accordion-title{font-weight:600}
+    .accordion-meta{color:var(--muted);font-size:14px}
+    .accordion-body{padding:0 16px 14px 16px;display:none}
+    .accordion-body.open{display:block}
+    .tag{display:inline-block;background:#eff6ff10;color:#60a5fa;border:1px solid #60a5fa55;border-radius:999px;padding:2px 8px;font-size:12px;margin:4px 6px 0 0;cursor:pointer}
+    .streak{margin:10px 0 16px 0;font-weight:600;color:var(--accent)}
+    .site-footer{max-width:1100px;margin:32px auto 20px auto;padding:0 16px;color:var(--muted)}
+    .hint{color:var(--muted);font-size:14px;margin-top:8px}
+    .filters{display:grid;grid-template-columns:1fr;gap:10px}
+    .admin-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .status{font-size:13px;color:var(--muted)}
+    .pill{border:1px solid var(--border);padding:4px 8px;border-radius:999px}
+    .heatmap{display:grid;grid-template-columns:repeat(53, 10px);gap:3px;align-items:center;margin-top:20px}
+    .heat-cell{width:10px;height:10px;border-radius:2px;background:#e5e7eb10;border:1px solid #e5e7eb33}
+    .level-1{background:#bbf7d0}
+    .level-2{background:#86efac}
+    .level-3{background:#4ade80}
+    .level-4{background:#22c55e}
+    .legend{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;margin-top:8px}
+    .legend .heat-cell{border:none}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center;}
+    .modal-backdrop{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:50}
+    .modal{background:var(--card);border:1px solid var(--border);border-radius:12px;max-width:520px;width:92%;padding:16px}
+    .modal h3{margin-top:0}
+    .muted{color:var(--muted)}
+    .inline{display:inline-flex;gap:8px;align-items:center}
+    .danger{border-color:#ef4444;color:#ef4444}
+    canvas#weeklyChart, canvas#monthlyChart {
+      max-width: 100%;
+      height: 200px;
+    }
+    @media (min-width:720px){
+      .cards{grid-template-columns:repeat(3,1fr)}
+      .form-grid{grid-template-columns:repeat(2,1fr)}
+      .filters{grid-template-columns:repeat(4,1fr)}
+      .charts-container {
+        display: flex;
+        gap: 24px;
+        justify-content: space-between;
+      }
+      .chart-card {
+        flex: 1;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+      }
+    }
+    @media print{
+      .nav,.filters,.form-actions,#add,.site-footer,.tagline,#view-all,.toolbar,.admin-row,.theme-toggle{display:none !important}
+      body{background:#fff;color:#000}
+      .card,.accordion-item{border:none}
+    }
+  </style>
+  <!-- External libs -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav">
+      <div class="brand">Sayeedul Haque — GSoC 2026 Daily Log</div>
+      <ul class="nav-links">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#viewer">Log Viewer</a></li>
+        <li><button id="theme-toggle" class="theme-toggle" title="Toggle theme">🌓</button></li>
+        <li><button id="settings-btn" class="button">Settings</button></li>
+      </ul>
+    </nav>
+    <p class="tagline">Tracking my open-source journey toward GSoC 2026</p>
+  </header>
+
+  <main id="home">
+    <section id="recent" class="section">
+      <div class="toolbar">
+        <span class="pill">Mode:</span>
+        <button id="mode-logs" class="button primary">Logs</button>
+        <button id="mode-blog" class="button">Blog</button>
+        <button id="print-page" class="button">Print</button>
+        <button id="export-logs" class="button">Export</button>
+        <span id="admin-status" class="status">Admin: Off</span>
+      </div>
+      <h2>Recent Logs</h2>
+      <div id="recent-logs" class="cards"></div>
+      <button id="view-all" class="button secondary">View All Logs</button>
+
+      <div class="charts-container" style="margin-top:24px;">
+        <div class="chart-card">
+          <h3>Logs Per Week (Past 12 Weeks)</h3>
+          <canvas id="weeklyChart"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Logs Per Month (Past 6 Months)</h3>
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section id="add" class="section">
+      <h2>Add Log</h2>
+      <form id="log-form" class="card form-card" autocomplete="off">
+        <div class="form-row">
+          <label for="log-date">Date</label>
+          <input type="date" id="log-date" name="date" required />
+        </div>
+        <div class="form-row">
+          <label for="log-tags">Tags (comma-separated)</label>
+          <input type="text" id="log-tags" name="tags" placeholder="python, tensorflow, PR" />
+        </div>
+        <div class="form-row">
+          <label for="log-entry">What did you do today?</label>
+          <textarea id="log-entry" name="entry" rows="6" placeholder="Write in Markdown or plain text..." required></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="log-time">Time spent</label>
+            <input type="text" id="log-time" name="timeSpent" placeholder="e.g., 2.5 hrs" />
+          </div>
+          <div class="form-row">
+            <label for="log-mood">Mood/energy (optional)</label>
+            <input type="text" id="log-mood" name="mood" placeholder="😀, focused" />
+          </div>
+        </div>
+        <div class="form-actions controls">
+          <button type="submit" class="button primary">Save Log</button>
+          <button type="button" id="save-github" class="button">Save to GitHub</button>
+          <button type="button" id="delete-log" class="button danger">Delete Date</button>
+        </div>
+        <p class="hint">Defaults to localStorage. Use Settings to configure GitHub save.</p>
+      </form>
+      <div class="admin-row">
+        <span class="pill">Streak</span>
+        <div id="streak" class="streak"></div>
+      </div>
+      <div class="card" id="heatmap-card">
+        <h3>Contribution Heatmap</h3>
+        <div id="heatmap" class="heatmap"></div>
+        <div class="legend">
+          Less
+          <span class="heat-cell"></span>
+          <span class="heat-cell level-1"></span>
+          <span class="heat-cell level-2"></span>
+          <span class="heat-cell level-3"></span>
+          <span class="heat-cell level-4"></span>
+          More
+        </div>
+      </div>
+    </section>
+
+    <section id="viewer" class="section">
+      <h2>Log Viewer</h2>
+      <div class="filters card">
+        <div class="form-row">
+          <label for="filter-date">Date</label>
+          <input type="date" id="filter-date" />
+        </div>
+        <div class="form-row">
+          <label for="filter-tag">Tag</label>
+          <input type="text" id="filter-tag" placeholder="e.g., TensorFlow" />
+        </div>
+        <div class="form-row">
+          <label for="search-text">Search</label>
+          <input type="search" id="search-text" placeholder="Search in entries..." />
+        </div>
+        <div class="form-row">
+          <button id="clear-filters" class="button">Clear Filters</button>
+        </div>
+      </div>
+
+      <div id="log-list" class="accordion"></div>
+    </section>
+
+    <section id="about" class="section">
+      <article class="card">
+        <h1>About — Sayeedul Haque</h1>
+        <p>IIT Patna@Computer Science , 2025–2029</p>
+
+        <h2>Goals</h2>
+        <ul>
+          <li>Crack GSoC 2026 with TensorFlow</li>
+          <li>Become a Full-Stack Developer and SWE </li>
+          <li>Achieve a 2,200+ CP rating</li>
+          <li>Build open-source proof of work</li>
+        </ul>
+
+        <h2>What this site is for</h2>
+        <p>This site tracks daily progress toward GSoC 2026 and serves as a public proof-of-effort portfolio across open-source contributions, learning logs, and consistency.</p>
+
+        <h2>Tech Stack</h2>
+        <p>HTML, CSS, JavaScript, GitHub Pages. Future: GitHub REST API for saving logs, Markdown rendering, streaks, and analytics.</p>
+
+        <h2>Links</h2>
+        <ul>
+          <li><a href="https://github.com/SAYEEDHERE" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/sayeed-here/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Made by Sayeedul Haque - GSoC 2026 Tracker - Hosted on GitHub Pages</p>
+  </footer>
+
+  <!-- Settings Modal -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal">
+      <h3>Settings</h3>
+      <p class="muted">Configure repository to enable GitHub Save. Token is kept in memory only.</p>
+      <div class="form-row">
+        <label>GitHub Owner</label>
+        <input id="gh-owner" placeholder="sayeedul" />
+      </div>
+      <div class="form-row">
+        <label>Repository Name</label>
+        <input id="gh-repo" placeholder="gsoc-tracker" />
+      </div>
+      <div class="form-row">
+        <label>Branch</label>
+        <input id="gh-branch" placeholder="main" value="main" />
+      </div>
+      <div class="form-row">
+        <label>Token (PAT or fine-grained with contents:write)</label>
+        <input id="gh-token" type="password" placeholder="ghp_..." />
+      </div>
+      <div class="form-row">
+        <label>Committer Name</label>
+        <input id="gh-name" placeholder="Sayeedul Haque" />
+      </div>
+      <div class="form-row">
+        <label>Committer Email</label>
+        <input id="gh-email" placeholder="you@example.com" />
+      </div>
+      <div class="controls">
+        <button id="save-settings" class="button primary">Save</button>
+        <button id="close-settings" class="button">Close</button>
+      </div>
+      <p class="hint">Tip: Keep this page private when entering tokens. Do not store tokens in public repos.</p>
+    </div>
+  </div>
+
+  <script>
+    /* globals marked, DOMPurify, Chart */
+    // Keys
+    const STORAGE_KEY = 'gsoc_logs_v1';
+    const THEME_KEY = 'gsoc_theme';
+    const SETTINGS_KEY = 'repo_settings_v1'; // stored without token
+    // Runtime-only secrets
+    let runtimeToken = '';
+
+    // Utils
+    function todayISO() {
+      const d = new Date();
+      const tz = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+      return tz.toISOString().slice(0,10);
+    }
+    function loadLocalLogs() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+    function saveLocalLogs(logs) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    }
+    function parseTags(str) {
+      if (!str) return [];
+      return str.split(',').map(s=>s.trim()).filter(Boolean);
+    }
+    function formatDateHuman(iso) {
+      try { return new Intl.DateTimeFormat(undefined,{year:'numeric',month:'long',day:'numeric'}).format(new Date(iso)); } catch { return iso; }
+    }
+    function matchesFilters(log, {date, tag, text}) {
+      if (date && log.date !== date) return false;
+      if (tag) {
+        const t = tag.toLowerCase();
+        if (!log.tags || !log.tags.some(x => x.toLowerCase().includes(t))) return false;
+      }
+      if (text) {
+        const q = text.toLowerCase();
+        const hay = [log.entry||'', log.timeSpent||'', log.mood||'', (log.tags||[]).join(' ')].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+    function computeStreak(logs) {
+      if (!logs.length) return 0;
+      const dates = new Set(logs.map(l=>l.date));
+      let streak = 0;
+      let cursor = new Date(todayISO());
+      while (true) {
+        const iso = cursor.toISOString().slice(0,10);
+        if (dates.has(iso)) { streak++; cursor.setDate(cursor.getDate()-1); } else break;
+      }
+      return streak;
+    }
+    function sanitize(html) { return DOMPurify.sanitize(html); }
+    function mdToHtml(md) { return sanitize(marked.parse(md || '')); }
+    function uniqueDates(logs) {
+      const map = new Map();
+      for (const l of logs) map.set(l.date, (map.get(l.date)||0)+1);
+      return map; // date -> count
+    }
+    function startOfYear(date=new Date()) {
+      return new Date(date.getFullYear(),0,1);
+    }
+    // Returns ISO week number and year for a date
+    function getWeekYear(date) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+      const weekNum = Math.ceil((((d - yearStart) / 86400000) + 1)/7);
+      return {year: d.getUTCFullYear(), week: weekNum};
+    }
+    function monthYearStr(date) {
+      return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short' });
+    }
+
+    // Renderers
+    function renderRecent(logs, mode='logs') {
+      const container = document.getElementById('recent-logs');
+      container.innerHTML = '';
+      const sorted = [...logs].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+      if (!sorted.length) {
+        container.innerHTML = '<p class="muted">No logs yet. Add your first log below.</p>';
+        return;
+      }
+      for (const log of sorted) {
+        const card = document.createElement('article');
+        card.className = 'card';
+        const content = mode === 'blog'
+          ? mdToHtml(`# ${formatDateHuman(log.date)}\n\n${log.entry || ''}`)
+          : mdToHtml(log.entry || '');
+        card.innerHTML = `
+          <h3>${formatDateHuman(log.date)}</h3>
+          <div>${content}</div>
+          <p class="accordion-meta">
+            ${log.timeSpent ? `⏱ ${log.timeSpent} -  ` : ''}${log.mood ? `Mood: ${log.mood}` : ''}
+          </p>
+          <div>${(log.tags||[]).map(t=>`<span class="tag" data-tag="${t}">#${t}</span>`).join('')}</div>
+        `;
+        container.appendChild(card);
+      }
+    }
+    function renderViewer(logs, filters={}, mode='logs') {
+      const list = document.getElementById('log-list');
+      list.innerHTML = '';
+      const filtered = logs.filter(l=>matchesFilters(l,filters)).sort((a,b)=>b.date.localeCompare(a.date));
+      if (!filtered.length) { list.innerHTML = '<p class="muted">No logs match your filters.</p>'; return; }
+      for (const log of filtered) {
+        const item = document.createElement('div');
+        item.className = 'accordion-item';
+        const title = document.createElement('div');
+        title.className = 'accordion-header';
+        title.innerHTML = `
+          <div class="accordion-title">${formatDateHuman(log.date)}</div>
+          <div class="accordion-meta">${log.timeSpent ? `⏱ ${log.timeSpent} -  ` : ''}${log.mood ? `Mood: ${log.mood}` : ''}</div>
+        `;
+        const body = document.createElement('div');
+        body.className = 'accordion-body';
+        const content = mode === 'blog'
+          ? mdToHtml(`# ${formatDateHuman(log.date)}\n\n${log.entry || ''}`)
+          : mdToHtml(log.entry || '');
+        body.innerHTML = `
+          <div>${content}</div>
+          <div style="margin-top:8px;">${(log.tags||[]).map(t=>`<span class="tag" data-tag="${t}">#${t}</span>`).join('')}</div>
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="button" data-share="log-${log.date}">Share</button>
+            <button class="button" data-edit="${log.date}">Edit</button>
+          </div>
+        `;
+        title.addEventListener('click', () => body.classList.toggle('open'));
+        item.appendChild(title);
+        item.appendChild(body);
+        list.appendChild(item);
+      }
+    }
+    function renderStreak(logs) {
+      const el = document.getElementById('streak');
+      const s = computeStreak(logs);
+      el.textContent = s > 0 ? `Current streak: ${s} day${s===1?'':'s'}` : 'Start your streak today!';
+    }
+    function renderHeatmap(logs) {
+      const grid = document.getElementById('heatmap');
+      grid.innerHTML = '';
+      const map = uniqueDates(logs);
+      const now = new Date();
+      const start = startOfYear(now);
+      const weeks = 53, days = 7;
+      const counts = {};
+      for (const [d,c] of map.entries()) counts[d] = c;
+      const firstDayOffset = start.getDay();
+      const totalCells = weeks * days;
+      for (let i = 0; i < totalCells; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'heat-cell';
+        const date = new Date(start);
+        date.setDate(start.getDate() + (i - firstDayOffset));
+        const iso = date.toISOString().slice(0,10);
+        const count = counts[iso] || 0;
+        if (count > 0) {
+          let level = 1;
+          if (count >= 4) level = 4;
+          else if (count === 3) level = 3;
+          else if (count === 2) level = 2;
+          cell.classList.add(`level-${level}`);
+        }
+        cell.title = `${iso}${count?` -  ${count} log(s)`:''}`;
+        grid.appendChild(cell);
+      }
+    }
+
+    // Export / Share
+    function exportLogsAsMarkdown(logs) {
+      const blocks = logs
+        .sort((a,b)=>a.date.localeCompare(b.date))
+        .map(l=>{
+          const dateH = `# 📅 ${formatDateHuman(l.date)}`;
+          const tags = l.tags?.length ? `\nTags: ${l.tags.join(', ')}` : '';
+          const time = l.timeSpent ? `\n⏱ ${l.timeSpent}` : '';
+          const mood = l.mood ? `\n😀 ${l.mood}` : '';
+          return `${dateH}\n\n${l.entry||''}${tags}${time}${mood}\n`;
+        }).join('\n---\n\n');
+      const blob = new Blob([blocks], {type:'text/markdown;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'gsoc-logs-export.md';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+    function shareLink(date) {
+      const url = new URL(window.location.href);
+      url.hash = `log-${date}`;
+      navigator.clipboard.writeText(url.toString()).then(()=> alert('Link copied!')).catch(()=> alert('Copy failed.'));
+    }
+
+    // Settings (Admin Mode)
+    function loadSettings() {
+      try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { return {}; }
+    }
+    function saveSettings(partial) {
+      const current = loadSettings();
+      const toStore = Object.assign({}, current, partial);
+      // never store token in localStorage
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+        owner: toStore.owner || '',
+        repo: toStore.repo || '',
+        branch: toStore.branch || 'main',
+        name: toStore.name || '',
+        email: toStore.email || ''
+      }));
+    }
+    function adminOn() {
+      const s = loadSettings();
+      return Boolean(s.owner && s.repo && s.branch && runtimeToken);
+    }
+    function updateAdminStatus() {
+      document.getElementById('admin-status').textContent = adminOn() ? 'Admin: On' : 'Admin: Off';
+    }
+
+    // GitHub API
+    async function githubGetFileSha(owner, repo, path, branch) {
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${encodeURIComponent(path)}?ref=${encodeURIComponent(branch)}`, {
+        headers: { Authorization: `Bearer ${runtimeToken}`, Accept: 'application/vnd.github+json' }
+      });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error('Failed to get file: '+res.status);
+      const json = await res.json();
+      return json.sha || null;
+    }
+    async function githubPutFile({owner, repo, branch, path, contentText, message, name, email, sha=null}) {
+      const body = {
+        message,
+        content: btoa(unescape(encodeURIComponent(contentText))),
+        branch,
+        committer: (name && email) ? { name, email } : undefined,
+        sha: sha || undefined
+      };
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${encodeURIComponent(path)}`, {
+        method:'PUT',
+        headers: {
+          Authorization: `Bearer ${runtimeToken}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type':'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const t = await res.text();
+        throw new Error('GitHub save failed: '+t);
+      }
+      return res.json();
+    }
+    async function saveLogsToGitHub(logs) {
+      const s = loadSettings();
+      if (!adminOn()) throw new Error('Admin not configured.');
+      // 1) Update logs/logs.json
+      const jsonPath = 'logs/logs.json';
+      const jsonSha = await githubGetFileSha(s.owner, s.repo, jsonPath, s.branch);
+      const contentText = JSON.stringify(logs.sort((a,b)=>a.date.localeCompare(b.date)), null, 2);
+      await githubPutFile({
+        owner:s.owner, repo:s.repo, branch:s.branch,
+        path: jsonPath,
+        contentText,
+        message: `chore(logs): update logs.json (${todayISO()})`,
+        name: s.name, email: s.email,
+        sha: jsonSha
+      });
+      // 2) Create/Update per-day Markdown in logs/YYYY-MM-DD.md
+      for (const log of logs) {
+        const md = `# 📅 ${formatDateHuman(log.date)}\n\n${log.entry||''}\n\n` +
+          `${log.tags?.length?`Tags: ${log.tags.join(', ')}\n`:''}` +
+          `${log.timeSpent?`⏱ ${log.timeSpent}\n`:''}` +
+          `${log.mood?`😀 ${log.mood}\n`:''}`;
+        const mdPath = `logs/${log.date}.md`;
+        const mdSha = await githubGetFileSha(s.owner, s.repo, mdPath, s.branch);
+        await githubPutFile({
+          owner:s.owner, repo:s.repo, branch:s.branch,
+          path: mdPath,
+          contentText: md,
+          message: `feat(log): ${log.date}`,
+          name: s.name, email: s.email,
+          sha: mdSha
+        });
+      }
+      alert('Saved to GitHub!');
+    }
+
+    // Theme
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(THEME_KEY, theme);
+    }
+    function toggleTheme() {
+      const current = localStorage.getItem(THEME_KEY) || 'light';
+      applyTheme(current === 'light' ? 'dark' : 'light');
+    }
+
+    // Chart.js instances
+    let weeklyChart = null;
+    let monthlyChart = null;
+
+    // Prepare chart data
+    function getLogsPerWeek(logs, weeksCount = 12) {
+      // Return array with label and count for last weeksCount weeks ending this week
+      const now = new Date();
+      // Get ISO year and week of current date
+      function getXYearWeek(d) {
+        const {year, week} = getWeekYear(d);
+        return `${year}-W${week.toString().padStart(2,'0')}`;
+      }
+      let weeks = [];
+      let weekLabels = [];
+      // Start from current week, go backwards
+      let dateCursor = new Date(now);
+      dateCursor.setDate(dateCursor.getDate() - dateCursor.getDay() + 1); // Monday of this week
+      for (let i = weeksCount -1; i >=0; i--) {
+        let d = new Date(dateCursor);
+        d.setDate(d.getDate() - i * 7);
+        weekLabels.push(getXYearWeek(d));
+      }
+      // Count logs per week label
+      const counts = {};
+      logs.forEach(l => {
+        let d = new Date(l.date);
+        const label = getXYearWeek(d);
+        counts[label] = (counts[label] || 0) +1;
+      });
+      weeks = weekLabels.map(l => counts[l] || 0);
+      return {labels: weekLabels, counts: weeks};
+    }
+    function getLogsPerMonth(logs, monthsCount = 6) {
+      const now = new Date();
+      let monthLabels = [];
+      let counts = [];
+      // Build labels from current month going back
+      for(let i = monthsCount -1; i>=0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const label = monthYearStr(d);
+        monthLabels.push(label);
+        counts.push(0);
+      }
+      // Count logs in these months
+      logs.forEach(l=>{
+        const d = new Date(l.date);
+        const mLabel = monthYearStr(d);
+        const index = monthLabels.indexOf(mLabel);
+        if(index >=0) counts[index] +=1;
+      });
+      return {labels: monthLabels, counts};
+    }
+
+    function renderCharts(logs) {
+      const weeklyData = getLogsPerWeek(logs);
+      const monthlyData = getLogsPerMonth(logs);
+
+      if (weeklyChart) weeklyChart.destroy();
+      const ctxW = document.getElementById('weeklyChart').getContext('2d');
+      weeklyChart = new Chart(ctxW, {
+        type: 'bar',
+        data: {
+          labels: weeklyData.labels,
+          datasets: [{
+            label: 'Logs per Week',
+            data: weeklyData.counts,
+            backgroundColor: 'rgba(14, 165, 233, 0.7)',
+            borderColor: 'rgba(14, 165, 233, 1)',
+            borderWidth: 1,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          scales: { y: { beginAtZero: true, precision: 0 } },
+          responsive: true,
+          plugins: { legend: { display: true } }
+        }
+      });
+
+      if (monthlyChart) monthlyChart.destroy();
+      const ctxM = document.getElementById('monthlyChart').getContext('2d');
+      monthlyChart = new Chart(ctxM, {
+        type: 'bar',
+        data: {
+          labels: monthlyData.labels,
+          datasets: [{
+            label: 'Logs per Month',
+            data: monthlyData.counts,
+            backgroundColor: 'rgba(16, 185, 129, 0.7)',
+            borderColor: 'rgba(16, 185, 129, 1)',
+            borderWidth: 1,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          scales: { y: { beginAtZero: true, precision: 0 } },
+          responsive: true,
+          plugins: { legend: { display: true } }
+        }
+      });
+    }
+
+    // Init
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Theme
+      const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+      applyTheme(savedTheme);
+      document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+
+      // Default date
+      const dateInput = document.getElementById('log-date');
+      dateInput.value = todayISO();
+
+      let logs = loadLocalLogs();
+
+      // Seed with sample data if empty
+      if (!logs.length) {
+        logs = [
+          {
+            date: '2025-08-08',
+            tags: ['python','git','html'],
+            entry: 'Worked on Python recursion, cloned TensorFlow repo, and started HTML layout.',
+            timeSpent: '2.5 hrs',
+            mood: '😀'
+          },
+          {
+            date: '2025-08-09',
+            tags: ['proposal','tensorflow'],
+            entry: 'Read TensorFlow docs and listed potential issue areas for contribution.',
+            timeSpent: '1.5 hrs',
+            mood: '🙂'
+          }
+        ];
+        saveLocalLogs(logs);
+      }
+
+      // Modes
+      let mode = 'logs';
+      const modeLogsBtn = document.getElementById('mode-logs');
+      const modeBlogBtn = document.getElementById('mode-blog');
+      function setMode(m) {
+        mode = m;
+        if (mode==='logs') { modeLogsBtn.classList.add('primary'); modeBlogBtn.classList.remove('primary'); }
+        else { modeBlogBtn.classList.add('primary'); modeLogsBtn.classList.remove('primary'); }
+        renderRecent(logs, mode);
+        applyFilters();
+      }
+      modeLogsBtn.addEventListener('click', ()=> setMode('logs'));
+      modeBlogBtn.addEventListener('click', ()=> setMode('blog'));
+
+      // Render initial
+      renderRecent(logs, mode);
+      renderViewer(logs, {}, mode);
+      renderStreak(logs);
+      renderHeatmap(logs);
+      renderCharts(logs);
+
+      // Click handlers (tags, share, edit)
+      document.body.addEventListener('click', (e) => {
+        const tagEl = e.target.closest('.tag');
+        if (tagEl?.dataset.tag) {
+          document.getElementById('filter-tag').value = tagEl.dataset.tag;
+          applyFilters();
+          document.getElementById('viewer').scrollIntoView({behavior:'smooth'});
+        }
+        const shareBtn = e.target.closest('button[data-share]');
+        if (shareBtn) {
+          const date = shareBtn.getAttribute('data-share').replace('log-','');
+          shareLink(date);
+        }
+        const editBtn = e.target.closest('button[data-edit]');
+        if (editBtn) {
+          const date = editBtn.getAttribute('data-edit');
+          const l = logs.find(x=>x.date===date);
+          if (l) {
+            document.getElementById('log-date').value = l.date;
+            document.getElementById('log-tags').value = (l.tags||[]).join(', ');
+            document.getElementById('log-entry').value = l.entry || '';
+            document.getElementById('log-time').value = l.timeSpent || '';
+            document.getElementById('log-mood').value = l.mood || '';
+            window.scrollTo({top: document.getElementById('add').offsetTop - 20, behavior:'smooth'});
+          }
+        }
+      });
+
+      // View all button
+      document.getElementById('view-all').addEventListener('click', () => {
+        document.querySelector('a[href="#viewer"]').click();
+        document.getElementById('viewer').scrollIntoView({behavior:'smooth'});
+      });
+
+      // Form submit (local)
+      const form = document.getElementById('log-form');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entry = {
+          date: (document.getElementById('log-date').value || todayISO()),
+          tags: parseTags(document.getElementById('log-tags').value),
+          entry: document.getElementById('log-entry').value || '',
+          timeSpent: document.getElementById('log-time').value || '',
+          mood: document.getElementById('log-mood').value || ''
+        };
+        const idx = logs.findIndex(l=>l.date===entry.date);
+        if (idx>=0) logs[idx] = entry; else logs.push(entry);
+        saveLocalLogs(logs);
+        renderRecent(logs, mode);
+        applyFilters();
+        renderStreak(logs);
+        renderHeatmap(logs);
+        renderCharts(logs);
+        alert('Log saved locally.');
+      });
+
+      // Delete by date
+      document.getElementById('delete-log').addEventListener('click', () => {
+        const d = document.getElementById('log-date').value;
+        if (!d) return;
+        const before = logs.length;
+        logs = logs.filter(l=>l.date!==d);
+        if (logs.length !== before) {
+          saveLocalLogs(logs);
+          renderRecent(logs, mode);
+          applyFilters();
+          renderStreak(logs);
+          renderHeatmap(logs);
+          renderCharts(logs);
+          alert(`Deleted log for ${d} locally.`);
+        } else {
+          alert('No log for that date.');
+        }
+      });
+
+      // Filters
+      function applyFilters() {
+        const date = document.getElementById('filter-date').value || '';
+        const tag = document.getElementById('filter-tag').value.trim();
+        const text = document.getElementById('search-text').value.trim();
+        renderViewer(logs, {date, tag, text}, mode);
+      }
+      ['filter-date','filter-tag','search-text'].forEach(id=>{
+        document.getElementById(id).addEventListener('input', applyFilters);
+      });
+      document.getElementById('clear-filters').addEventListener('click', () => {
+        ['filter-date','filter-tag','search-text'].forEach(id=>document.getElementById(id).value='');
+        applyFilters();
+      });
+
+      // Export and Print
+      document.getElementById('export-logs').addEventListener('click', ()=> exportLogsAsMarkdown(logs));
+      document.getElementById('print-page').addEventListener('click', ()=> window.print());
+
+      // Deep link open by hash
+      if (location.hash.startsWith('#log-')) {
+        const date = location.hash.replace('#log-','');
+        const dateInput = document.getElementById('filter-date');
+        dateInput.value = date;
+        applyFilters();
+        document.getElementById('viewer').scrollIntoView({behavior:'smooth'});
+      }
+
+      // Settings modal
+      const modal = document.getElementById('modal-backdrop');
+      const openSettings = () => {
+        const s = loadSettings();
+        document.getElementById('gh-owner').value = s.owner || '';
+        document.getElementById('gh-repo').value = s.repo || '';
+        document.getElementById('gh-branch').value = s.branch || 'main';
+        document.getElementById('gh-name').value = s.name || '';
+        document.getElementById('gh-email').value = s.email || '';
+        document.getElementById('gh-token').value = '';
+        modal.style.display = 'flex';
+        modal.setAttribute('aria-hidden','false');
+      };
+      const closeSettings = () => {
+        modal.style.display = 'none';
+        modal.setAttribute('aria-hidden','true');
+      };
+      document.getElementById('settings-btn').addEventListener('click', openSettings);
+      document.getElementById('close-settings').addEventListener('click', closeSettings);
+      document.getElementById('modal-backdrop').addEventListener('click', (e)=>{
+        if (e.target.id==='modal-backdrop') closeSettings();
+      });
+      document.getElementById('save-settings').addEventListener('click', ()=>{
+        const owner = document.getElementById('gh-owner').value.trim();
+        const repo = document.getElementById('gh-repo').value.trim();
+        const branch = document.getElementById('gh-branch').value.trim() || 'main';
+        const name = document.getElementById('gh-name').value.trim();
+        const email = document.getElementById('gh-email').value.trim();
+        runtimeToken = document.getElementById('gh-token').value.trim();
+        saveSettings({owner, repo, branch, name, email});
+        updateAdminStatus();
+        alert('Settings saved. Token held in memory until refresh.');
+        closeSettings();
+      });
+      updateAdminStatus();
+
+      // Save to GitHub button
+      document.getElementById('save-github').addEventListener('click', async ()=>{
+        try {
+          if (!adminOn()) { alert('Configure Settings and token first.'); return; }
+          await saveLogsToGitHub(logs);
+        } catch (e) {
+          console.error(e);
+          alert('GitHub save error: '+ e.message);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
